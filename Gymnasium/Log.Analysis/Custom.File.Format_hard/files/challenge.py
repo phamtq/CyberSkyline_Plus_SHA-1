@@ -43,8 +43,14 @@ nameLength = file.read(8)
 nameLength = convertToInt(nameLength)
 name = file.read(nameLength * 2)
 name = convertToASCII(name)
+print(f"Hostname: {name}")
 
-print(name)
+# - Flag length and name
+flagLength = file.read(8)
+flagLength = convertToInt(flagLength)
+flag = file.read(flagLength * 2)
+flag = convertToASCII(flag)
+print(f"Flag (may need to be decoded): {flag}")
 
 # Close the file
 file.close()
