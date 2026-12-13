@@ -34,12 +34,15 @@ What was the busiest day (day with the most bytes transferred)? (Answer format i
 [Download File Format Info](files/file.format.md)
 
 ## Status
-**Pending...**
+**Complete!**
 
-![Still working on this thing](images/pending.gif)
+![Finished! This one took awhile](images/slayed.gif)
 
 ## Summary
-1.
+1. Use a hex editor to view the binary log file
+2. Use the custom file specification to figure out which chunk(s) of bytes contain a particular field.
+3. Write a program to extract each of the entries from the binary file.
+4. Use supplemental programs such as spreadsheets to solve the challenge.
 
 ## Approach
 We're given a log file and a description of it's format for this challenge. We can start out by seeing what's in the file like we have with other Log Analysis challenges.
@@ -225,8 +228,15 @@ That's easy because we already solved for that while solving for Q7! It's `145,0
 
 We can't use the method we did for Q7 because that would mean we'd have to check all the way down to `2018-03-16` with it's 5 entries.
 
+Let's use our friend the spreadsheet to make this really easy. We're going to use something called a pivot table to solve this challenge. 
+
+How you do it depends on your specific spreadsheet program but in Google Sheets, you select `Insert | Pivot table`
+and select the columns containing the dates and the `Bytes Transferred`. Then you click the `Add` button to the right of `Rows`. Finally, click on the `Add` button to the right of `Values` and table is generated for you that shows how much data transfer there is per day. 
+
+From the table it looks like `2018-03-23` with `65,676` bytes transferred is the highest and indeed that's the answer for Q9. 
 
 ## Lessons
 - How to read a binary file using `xxd` to obtain the HEX values.
 - How to write a Python program that converts HEX to usable values
 - How to convert Decimal IP Addresses to the IP address we're used to for IPv4. 
+- How to strategize a little bit so you don't have to try a lot of values.
