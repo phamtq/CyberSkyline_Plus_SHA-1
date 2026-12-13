@@ -52,5 +52,11 @@ flag = file.read(flagLength * 2)
 flag = convertToASCII(flag)
 print(f"Flag (may need to be decoded): {flag}")
 
+# - Number of entries
+qtyEntries = file.read(8)
+qtyEntries = convertToInt(qtyEntries)
+
+
+
 # Close the file
 file.close()
