@@ -5,16 +5,14 @@
 # Purpose: To decode this custom file format that contains a log of a service
 # and produce output (a file) that Linux command line tools can work on to 
 # produce the answer for the challenges.
-# TODO Remove
-import pdb
-import datetime
+from datetime import datetime, timezone
 
-def convertToInt(content: str) -> int:
-    return int(content, 16)
+def convertToInt(hex: str) -> int:
+    return int(hex, 16)
 
-def convertToASCII(content: str) -> None:
-    pass
-
+def convertToASCII(hex: str) -> str:
+    result = bytes.fromhex(hex).decode('utf-8')
+    return result
 
 # Open file in read only mode
 file = open("raw.hex_output.txt", "r")
@@ -31,17 +29,22 @@ if fileCheck != "91534b590d0a1a0a":
 
 # - Version
 version = file.read(2)
-versionConverted = convertToInt(version)
-print(f"Version: v{versionConverted}")
+version = convertToInt(version)
+print(f"Version: v{version}")
 
 # - Creation Timestamp
-createTimestamp = file.read(16)
-timestampConverted = convertToInt(createTimestamp)
+creationTimestamp = file.read(8)
+creationTimestamp = convertToInt(creationTimestamp)
+print(f"Date: {datetime.fromtimestamp(int(creationTimestamp), \
+        timezone.utc).strftime('%Y-%m-%d')}")
 
+# - Hostname length and name
+nameLength = file.read(8)
+nameLength = convertToInt(nameLength)
+name = file.read(nameLength * 2)
+name = convertToASCII(name)
 
-
-print(datetime.datetime.fromtimestamp(int(timestampConverted))
-      .strftime('%Y-%m-%d %H:%M:%S'))
+print(name)
 
 # Close the file
 file.close()
