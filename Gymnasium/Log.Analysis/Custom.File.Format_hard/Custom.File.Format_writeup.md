@@ -38,6 +38,9 @@ What was the busiest day (day with the most bytes transferred)? (Answer format i
 
 ![Still working on this thing](images/pending.gif)
 
+## Summary
+1.
+
 ## Approach
 We're given a log file and a description of it's format for this challenge. We can start out by seeing what's in the file like we have with other Log Analysis challenges.
 
@@ -89,7 +92,7 @@ The `Version` is a single byte (8 bits or 2 hex digits) so it's `01`.
 
 With the `Creation Timestamp` the spec says that it "is a 32-bit Unix Timestamp, or 4 bytes".  Therefore the next few bytes we get `5a 9a2b d0`. 
 
-The `Hostname Length` field is next and tells us how long the `hostname` is. According to the file format spec, it's a single 	`int` value and that `int` values are 32 bits, 4 bytes, or 8 hex digits). That gives us `00 0000 0e` which translates to a size of 14. It's important to note that we're working with Big-Endian notation. That's why there's a lot of zeros before we get the `e`
+The `Hostname Length` field is next and tells us how long the `hostname` is. According to the file format spec, it's a single 	`int` value and that `int` values are 32 bits, 4 bytes, or 8 hex digits). That gives us `00 0000 0e` which translates to a size of 14. It's important to note that we're working with Big-Endian notation. That's why there's a lot of zeros before we get the `e`.
 
 The `Hostname` is the next 14 bytes because each ASCII character is 1 byte. So the hex values of `73 6b79 2d73 6572 7665 722d 3731 31` results in `sky-server-711` which is confirmed by the output of `xxd`. 
 
@@ -118,11 +121,112 @@ The next field after `Flag` is `Number of entries` which is an integer (4 bytes,
 
 The field `Bytes Transferred` is the very last field for the body so one way to approach this is to just count the number of bytes are used up by the other remaining fields (`Source IP`, `Destination IP`, etc...) and multiple it by the number of entries to get to the next `Bytes Transferred` field.
 
-But given that the remaining questions ask for things that can be handled with tools like `grep`, `wc`, etc... to extract information we should write a program. Since Python allows us to quickly prototype a working program, we'll use that. 
+But given that the remaining questions ask for things that can be handled with tools like `grep`, `wc`, etc... to extract information we should write a program. Since Python allows us to quickly prototype a solution, we'll use that. 
 
+One thing you'll encounter is the value for the `Source IP/Destination IP` fields. Typically it's expressed in dotted-decimal notation like `192.168.1.1` but we're given it as an integer. A quick web search shows that it can also be shown as a decimal IP, typically for storage in databases.
 
+### Decimal to IP Address Method
+There's a Python library to convert it (of course there is) but it's worth learning to do it by hand. A little background before we get started.
 
-## Summary
-1. 
+Each octet is a base-256 number just like a digit is a base-10 in your everyday numbers. To get the first digit, in say `4321`, you divide by `1000` and drop the reminder to get the first digit in `4321`. Likewise you divide the the first octet by `16777216` because `256 x 256 x 256` (or `256^3`) covers that octet. The next octet is divided by `256^2`, then `256^1` (or just `256`, and lastly `256^0` (or `1`). So using our actual values for the first `Source IP` address, we do these steps:
+
+1. Take your integer (`851954871`) and divide by `16777216`. That gives us `50` and a remainder of `13094071`. So the first octet is `50.xxx.xxx.xxx`.
+2. Then we take the remainder, `13094071`, and divide by `65536` (or `256^2`) and that gives us `199` and a remainder of `52407`. Our next octet is `199` giving us thus far `50.199.xxx.xxx`.
+3. Like before we take the remainder `52407` and divide by `256` (or `256^1` or just `256`) and that gives us `204` with a remainder of `183`. 
+4. Since this last remainder if just the final octet (because `256^0` is `1`), we now have our final IP address form `50.199.203.183`.
+
+### Python Program
+Here's the [link](files/challenge.py) to the Python program that displays the log contents. Now that we have that working, we can use the other Linux tools to get the information we need.
+
+**Q5** _How many total transferred bytes were recorded in the log?_
+
+Let's run the program and output the results to a file (ex: `output.txt`). Then we'll modify it in something like `vim` or `emacs` to remove the stuff before the log entries so that we have 162 entries. That'll potentially make it easier to answer the other challenge questions.
+
+Using `awk` or `cut` we can display the last column of the file which has the `Bytes Transferred` field. 
+
+```bash 
+$ awk '{print $4}' output.txt
+```
+
+And the output of that can be cut and paste into a spreadsheet like Excel or Google Sheets to total it up. You don't always have to use command line tools. Sometimes a GUI is nice too. Doing that gives us `811167` bytes which is the answer to Q5.
+
+**Q6** _How many unique IP addresses (both senders and receivers) are recorded?_
+
+Again, by using `awk` we can pipe the result of the first column into other Linux tools to give us an answer:
+
+```bash
+$ awk '{print $1}' output.txt | sort | uniq -c | sort -n | wc -l
+13
+```
+
+And just to double check, let's see if we get the same answer if we use the second column (`Destination IP`):
+
+```bash
+$ awk '{print $2}' output.txt | sort | uniq -c | sort -n | wc -l
+13
+```
+
+And we do! So popping that answer in tell's use we're correct.
+
+**Q7** _Which IP address sent the most amount of data?_
+
+With this one we have to be careful. We can't just `awk` the last column and pipe that info into `sort -n`. That just gets us the _entry_ with the most data sent and not necessarily the IP that sent the most data. 
+
+There's a programmatic way to solve this but that might take longer than just using some well selected Linux commands and a spreadsheet. Here's one way to do it:
+
+```bash
+$ awk '{print $1}' output.txt | sort | uniq -c | sort -n
+      4 184.238.0.32
+      7 50.199.204.183
+      7 77.255.37.60
+      8 177.132.224.221
+     10 171.233.106.117
+     11 143.110.35.240
+     11 224.58.7.136
+     12 175.134.52.113
+     13 88.171.101.239
+     15 23.101.47.99
+     16 137.216.107.80
+     17 247.205.80.23
+     31 229.212.21.212
+```
+
+Now there's nothing to say that the `Source IP` with the most entries must also have the most amount of data sent but it's a good start. We just have to be a big more strategic about it. 
+
+Looking at the `Bytes Transferred` column we can see that none of the values exceed `9999`. If the total amount of bytes transferred for `229.212.21.212` is less than the maximum number of entries for a `Source IP` times `9999`, then we have to run the numbers in the spreadsheet because it might beat the total `Bytes Transferred` for `Source IP` with 31 entries despite having less entries. We can stop running the numbers when that's no longer true.
+
+So, let's start by seeing that the threshold number is:
+
+```bash
+$ awk '{print $1, $4}' output.txt | grep 229.212.21.212 | awk '{print $2}'
+```
+
+That gives us `145,048` for `229.212.21.212`. Every other `Source IP` after that has a total larger than `145,048` after doing the `9999 x number of entries` calculation needs to go to the spreadsheet for totaling. 
+
+That gives us:
+
+- 9999 x 17 = 169,983
+ 
+- 9999 x 16 = 159,984
+
+- 9999 x 15 = 149,985
+
+- 9999 x 13 = 129,987
+
+Therefore we only have to check as far as the `Bytes Transferred` for `23.101.47.99` because the one after is only `129,987` while our guess of what's the biggest is `145,048`.
+
+Running the numbers gives us `89,048.00` for `247.205.80.23`; `88,981.00` for `137.216.107.80`; `52,181.00` for `23.101.47.99`. That shows none of the other `Source IP` addresses transferred more than `229.212.21.212` with `145,048` bytes transferred. So the answer for Q7 is `229.212.21.212`.
+
+**Q8** _How many total bytes were sent by the above IP address that sent the most amount of data?_
+
+That's easy because we already solved for that while solving for Q7! It's `145,048`.
+
+**Q9** _What was the busiest day (day with the most bytes transferred)? (Answer format is yyyy-mm-dd)_
+
+We can't use the method we did for Q7 because that would mean we'd have to check all the way down to `2018-03-16` with it's 5 entries.
+
 
 ## Lessons
+- How to read a binary file using `xxd` to obtain the HEX values.
+- How to write a Python program that converts HEX to usable values
+- How to convert Decimal IP Addresses to the IP address we're used to for IPv4. 
