@@ -29,7 +29,8 @@ What organization manages the TLD used by cityinthe.cloud?
 ![Super Mario RPG defeated enemy](images/slayed.gif)
 
 ## Summary
-1.  
+1. Use an online WHOIS service or `WHOIS` from the command line to see various domain information.
+2. Perform a web search for other information asked. 
 
 ## Approach
 **Q1** _Who is the registrar of this domain?_
@@ -77,5 +78,6 @@ Top-Level Domains (TLDs) are the `.com` or `.net` parts of the domain name that 
 For this, we're going to have to do a web search. Luckily there is this [Wikipedia](https://en.wikipedia.org/wiki/.cloud) entry. It tells us that `Aruba PEC SpA` manages that TLD.
 
 ## Lessons
+While much of this information might be found using AI, the lesson here is learning what a registrar is and how to use the `WHOIS` command to find this information.
 
-
+From a cybersecurity perspective, this challenge displays some skills you can use to do some reconnaissance on some target(s) or learn what kind of information is publicly available that might be used on an attack (even a social engineering one).
