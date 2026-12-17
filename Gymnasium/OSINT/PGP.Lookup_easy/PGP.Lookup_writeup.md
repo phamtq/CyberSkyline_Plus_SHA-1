@@ -21,7 +21,8 @@ On what date does the above key expire (in UTC)?
 ![Super Mario RPG defeated enemy](images/slayed.gif)
 
 ## Summary
-1.  
+1.  Use a online keyserver to get the required information. Some show different information than others.
+2. Alternatively, you can use the `gpg` command and its various options to get the required information.
 
 ## Approach
 **Q1** _What is the key fingerprint for `security@cpanel.net`?_
@@ -124,4 +125,8 @@ And there we have our expiration date, `2050-12-26`. Again, remember to remove t
 ## Lessons
 
 - What keyservers are and how they're used
-- 
+- The command line tools you can use to gather information and a website you can use too.
+
+From a cybersecurity perspective, you need to check the fingerprint of the key against a valid verified source or its signing by people you trust before accepting it. 
+
+Additionally, there is work done at [evil32.com](https://evil32.com/) that demonstrates how quickly an attacker can produce a colliding 32-bit key id (short key ID) on a GPU so it's important you check the entire fingerprint and use a longer key ID. 
