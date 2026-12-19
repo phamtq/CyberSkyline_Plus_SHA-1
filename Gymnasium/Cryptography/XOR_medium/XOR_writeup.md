@@ -82,3 +82,5 @@ If we enter our encrypted message and the key, we get `YOU MUST UNLEARN WHAT YOU
 - Learning about the XOR operation
 
 - How the XOR operation is used to encrypt and decrypt information.
+
+In terms of cybersecurity, some more advanced types of encryption relies on the XOR operation as a part of its steps. Additionally, the repeated key method is subject to [frequency analysis](https://en.wikipedia.org/wiki/Frequency_analysis). So much so that there are tools to brute force the key. 
