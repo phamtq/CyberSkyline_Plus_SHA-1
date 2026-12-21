@@ -15,7 +15,7 @@ What is the plaintext of the encrypted message?
 ## Summary
 
 1. Calculate the values of `p` and `q` by doing prime factorization.
-2. Calculate the value of `d`, the decryption exponent.
+2. Calculate the value of `d`, the decryption exponent using the formula `(e * d) mod phi(n)`.
 3. Decryption the message, `c` using the calculated components. 
 
 ## Status
