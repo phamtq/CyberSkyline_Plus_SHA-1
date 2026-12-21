@@ -35,7 +35,7 @@ def main():
     cont: bool = True
 
     while(cont):
-        cipher_input = int(input("Enter M (stop with 9999): "))
+        cipher_input = int(input("Enter c (stop with 9999): "))
         listOfMs.append(cipher_input)
         if cipher_input == 9999:
             cont = False
